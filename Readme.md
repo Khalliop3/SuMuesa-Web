@@ -22,31 +22,45 @@ Aplicación web desarrollada con **Django**, **PostgreSQL** y **Docker** para un
 ## Instalación y Ejecución con Docker
 
 1. **Clonar el repositorio:**
-   ```bash
-   git clone [https://github.com/Khalliop3/SuMuesa-Web.git](https://github.com/Khalliop3/SuMuesa-Web.git)
-   cd SuMuesa-Web
+      ```bash
+      git clone https://github.com/Khalliop3/SuMuesa-Web.git
+      cd SuMuesa-Web
 2. **Configurar Variables de Entorno**
-En Windows (CMD / PowerShell):
-   ```cmd
-   copy .env.example .env
-En Linux / macOS / WSL / Git Bash:
-   ```bash`
-   cp .env.example .env```
+
+   En Windows (CMD / PowerShell):
+   
+         copy .env.example .env
+
+   En Linux / macOS / WSL / Git Bash:
+
+         cp .env.example .env
+
 3. **Construir y Levantar los Contenedores**
-   ```Bash`
-   docker compose up --build -d```
-Verifica que ambos servicios estén activos (Up / healthy):
-   ```Bash`
-   docker compose ps```
-4. **Aplicar Migraciones de Base de Datos**
-   ```Bash`
-   docker compose exec web python manage.py migrate```
-5. **Crear un Usuario Administrador (Opcional)**
-Genera una cuenta de superusuario para acceder al panel administrativo y cargar categorías o muebles:
-   ```Bash`
-   docker compose exec web python manage.py createsuperuser```
-6. **Acceder a la Aplicación**
+
+      ```bash
+   docker compose up --build -d
+
+4. Verifica que ambos servicios estén activos (Up / healthy):
+
+      ```bash
+   docker compose ps
+
+6. **Aplicar Migraciones de Base de Datos**
+
+      ```Bash
+   docker compose exec web python manage.py migrate
+
+7. **Crear un Usuario Administrador (Opcional)**
+
+   Genera una cuenta de superusuario para acceder al panel administrativo y cargar categorías o muebles:
+      ```Bash
+   docker compose exec web python manage.py createsuperuser
+
+8. **Acceder a la Aplicación**
+
 Una vez completados los pasos anteriores, abre tu navegador en:
+   
    Sitio público (Inicio y Catálogo): http://localhost:8000/
+   
    Panel de Administración (Django Admin): http://localhost:8000/admin/
 
