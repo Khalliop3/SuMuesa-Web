@@ -1,3 +1,10 @@
 from django.contrib import admin
+from .models import Perfil
 
-# Register your models here.
+
+@admin.register(Perfil)
+class PerfilAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "rol", "telefono")
+    list_filter = ("rol",)
+    search_fields = ("usuario__username", "usuario__email", "usuario__first_name", "telefono")
+    list_editable = ("rol",)

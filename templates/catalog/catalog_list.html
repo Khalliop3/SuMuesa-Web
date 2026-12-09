@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}SuMuesa | Catálogo{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-3xl font-bold text-stone-900 mb-6">Catálogo de Muebles</h1>
+
+    <!-- Filtros -->
+    <form method="get" class="bg-white p-4 rounded-xl border border-stone-200 mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <input type="text" name="q" value="{{ query_actual }}" placeholder="Buscar mueble o material..."
+               class="border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-700">
+
+        <select name="categoria" class="border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="">Todas las categorías</option>
+            {% for cat in categorias %}
+                <option value="{{ cat.slug }}" {% if categoria_actual == cat.slug %}selected{% endif %}>
+                    {{ cat.nombre }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="disponibilidad" class="border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="">Cualquier disponibilidad</option>
+            <option value="entrega_inmediata" {% if disponibilidad_actual == 'entrega_inmediata' %}selected{% endif %}>
+                Entrega inmediata
+            </option>
+            <option value="sobre_pedido" {% if disponibilidad_actual == 'sobre_pedido' %}selected{% endif %}>
+                Sobre pedido
+            </option>
+        </select>
+
+        <input type="number" step="0.01" name="precio_max" value="{{ precio_max_actual }}" placeholder="Precio máximo ($)"
+               class="border border-stone-300 rounded-lg px-3 py-2 text-sm">
+
+        <div class="flex gap-2">
+            <button type="submit" class="flex-1 bg-amber-800 hover:bg-amber-900 text-white text-sm font-medium rounded-lg px-4 py-2 transition">
+                Filtrar
+            </button>
+            <a href="{% url 'catalog:catalog_list' %}" class="px-3 py-2 text-sm border border-stone-300 rounded-lg hover:bg-stone-100">
+                Limpiar
+            </a>
+        </div>
+    </form>
+
+    <!-- Grid de muebles -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for mueble in muebles %}
+            <div class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md transition flex flex-col">
+                <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="block aspect-[4/3] bg-stone-100 overflow-hidden">
+                    {% if mueble.imagen %}
+                        <img src="{{ mueble.imagen.url }}" alt="{{ mueble.nombre }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-stone-400 text-sm">Sin imagen</div>
+                    {% endif %}
+                </a>
+                <div class="p-5 flex flex-col flex-grow">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-amber-800 font-semibold">{{ mueble.categoria.nombre }}</span>
+                        <span class="px-2 py-0.5 rounded-full
+                            {% if mueble.disponibilidad == 'entrega_inmediata' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ mueble.get_disponibilidad_display }}
+                        </span>
+                    </div>
+                    <h2 class="text-lg font-bold text-stone-900 mt-2">
+                        <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="hover:text-amber-800">
+                            {{ mueble.nombre }}
+                        </a>
+                    </h2>
+                    <p class="text-sm text-stone-500 mt-1 line-clamp-2">{{ mueble.descripcion }}</p>
+                    <div class="mt-auto pt-4 flex items-center justify-between">
+                        <span class="text-xl font-bold text-stone-900">${{ mueble.precio }}</span>
+                        <a href="{% url 'catalog:furniture_detail' mueble.slug %}"
+                           class="text-sm font-medium text-amber-800 hover:underline">
+                            Ver detalle &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full bg-white p-10 rounded-xl border border-stone-200 text-center text-stone-500">
+                No se encontraron muebles con los filtros seleccionados.
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

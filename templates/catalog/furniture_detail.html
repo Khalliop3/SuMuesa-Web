@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mueble.nombre }} | SuMuesa{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <a href="{% url 'catalog:catalog_list' %}" class="text-sm text-stone-600 hover:text-amber-800">&larr; Volver al catálogo</a>
+
+    <div class="mt-6 bg-white rounded-2xl border border-stone-200 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        <!-- Imagen -->
+        <div class="bg-stone-100 aspect-square lg:aspect-auto flex items-center justify-center">
+            {% if mueble.imagen %}
+                <img src="{{ mueble.imagen.url }}" alt="{{ mueble.nombre }}" class="w-full h-full object-cover">
+            {% else %}
+                <span class="text-stone-400">Sin imagen disponible</span>
+            {% endif %}
+        </div>
+
+        <!-- Información -->
+        <div class="p-8 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">{{ mueble.categoria.nombre }}</span>
+                    <span class="text-xs px-2.5 py-0.5 rounded-full
+                        {% if mueble.disponibilidad == 'entrega_inmediata' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                        {{ mueble.get_disponibilidad_display }}
+                    </span>
+                </div>
+
+                <h1 class="text-3xl font-bold text-stone-900 mt-2">{{ mueble.nombre }}</h1>
+                <p class="text-3xl font-bold text-amber-900 mt-4">${{ mueble.precio }}</p>
+
+                <p class="text-stone-600 mt-4 leading-relaxed">{{ mueble.descripcion }}</p>
+
+                <dl class="mt-6 border-t border-stone-200 pt-4 space-y-3 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="font-medium text-stone-500">Medidas:</dt>
+                        <dd class="text-stone-900">{{ mueble.medidas }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="font-medium text-stone-500">Materiales:</dt>
+                        <dd class="text-stone-900">{{ mueble.materiales }}</dd>
+                    </div>
+                    <div class="flex justify-between">
+                        <dt class="font-medium text-stone-500">Tiempo estimado:</dt>
+                        <dd class="text-stone-900">{{ mueble.tiempo_entrega }}</dd>
+                    </div>
+                    {% if mueble.lista_acabados %}
+                        <div>
+                            <dt class="font-medium text-stone-500 mb-1">Acabados disponibles:</dt>
+                            <dd class="flex flex-wrap gap-2">
+                                {% for acabado in mueble.lista_acabados %}
+                                    <span class="px-2.5 py-1 bg-stone-100 border border-stone-200 rounded text-xs">{{ acabado }}</span>
+                                {% endfor %}
+                            </dd>
+                        </div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            <!-- Acciones -->
+            <div class="mt-8 pt-6 border-t border-stone-200 flex flex-col sm:flex-row gap-3">
+                <a href="https://wa.me/5210000000000?text=Hola,%20me%20interesa%20cotizar%20el%20mueble:%20{{ mueble.nombre|urlencode }}"
+                   target="_blank"
+                   class="flex-1 text-center px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
+                    Consultar por WhatsApp
+                </a>
+                <a href="{% url 'catalog:catalog_list' %}"
+                   class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
+                    Seguir explorando
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
