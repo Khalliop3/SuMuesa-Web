@@ -1,35 +1,119 @@
 {% extends "base.html" %}
 {% block title %}Mi perfil | SuMuesa{% endblock %}
-
 {% block content %}
-<div class="max-w-xl mx-auto px-4 py-10">
-    <div class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm">
-        <h1 class="text-2xl font-bold text-stone-900">Mi perfil</h1>
-        <p class="text-sm text-stone-500 mt-1">Actualiza tus datos de contacto y dirección para entregas.</p>
+<!-- Banner superior -->
+<section class="bg-gradient-to-r from-cafe via-[#662F13] to-terracota text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-extrabold">Mi perfil</h1>
+        <p class="text-sm text-crema/85 mt-1">
+            Administra tu cuenta y mantén actualizados tus datos de contacto y dirección de entrega.
+        </p>
+    </div>
+</section>
 
-        <form method="post" class="mt-6 space-y-4">
-            {% csrf_token %}
-            {% for field in form %}
-                <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1">{{ field.label }}</label>
-                    {% if field.html_name == "direccion_entrega" %}
-                        <textarea name="{{ field.html_name }}" rows="3"
-                                  class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-700">{{ field.value|default:'' }}</textarea>
-                    {% else %}
-                        <input type="text" name="{{ field.html_name }}" value="{{ field.value|default:'' }}"
-                               {% if field.field.required %}required{% endif %}
-                               class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-700">
-                    {% endif %}
-                    {% if field.errors %}
-                        <p class="text-xs text-red-600 mt-1">{{ field.errors|striptags }}</p>
-                    {% endif %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Tarjeta lateral de usuario y accesos -->
+        <aside class="lg:col-span-4 bg-marfil rounded-2xl border border-[#E6D6C1] p-6 shadow-sm">
+            <div class="flex flex-col items-center text-center pb-5 border-b border-[#EADBC6]">
+                <div class="w-20 h-20 rounded-full bg-crema border-2 border-[#D8C3A5] flex items-center justify-center text-2xl font-extrabold text-cafe">
+                    {{ user.first_name|default:user.username|slice:":1"|upper }}
                 </div>
-            {% endfor %}
+                <h2 class="text-lg font-bold text-cafe mt-3">
+                    {% if user.first_name or user.last_name %}
+                        {{ user.first_name }} {{ user.last_name }}
+                    {% else %}
+                        {{ user.username }}
+                    {% endif %}
+                </h2>
+                <p class="text-xs text-[#6E5343] mt-0.5 break-all">
+                    {{ user.email|default:user.username }}
+                </p>
+            </div>
 
-            <button type="submit" class="px-6 py-2.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-semibold text-sm transition">
-                Guardar cambios
-            </button>
-        </form>
+            <nav class="mt-5 space-y-1.5 text-sm font-semibold">
+                <a href="{% url 'accounts:profile' %}"
+                   class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-terracota text-white">
+                    <span>Mi perfil</span>
+                    <span>&rsaquo;</span>
+                </a>
+                <a href="{% url 'orders:my_orders' %}"
+                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-cafe hover:bg-crema transition">
+                    <span>Mis solicitudes</span>
+                    <span>&rsaquo;</span>
+                </a>
+                <a href="{% url 'catalog:favorite_list' %}"
+                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-cafe hover:bg-crema transition">
+                    <span>Favoritos</span>
+                    <span>&rsaquo;</span>
+                </a>
+                <a href="{% url 'orders:cart_detail' %}"
+                   class="flex items-center justify-between px-4 py-2.5 rounded-xl text-cafe hover:bg-crema transition">
+                    <span>Carrito de cotización ({{ cart_count }})</span>
+                    <span>&rsaquo;</span>
+                </a>
+            </nav>
+
+            <form method="post" action="{% url 'accounts:logout' %}" class="mt-5 pt-4 border-t border-[#EADBC6]">
+                {% csrf_token %}
+                <button type="submit"
+                        class="w-full py-2.5 px-4 rounded-xl border border-[#D8C3A5] bg-crema hover:bg-[#F3E6D3] text-cafe text-sm font-semibold transition">
+                    Cerrar sesión
+                </button>
+            </form>
+        </aside>
+
+        <!-- Formulario de datos personales y entrega -->
+        <div class="lg:col-span-8 bg-marfil rounded-2xl border border-[#E6D6C1] p-6 sm:p-8 shadow-sm">
+            <div class="pb-4 border-b border-[#EADBC6]">
+                <h2 class="text-xl font-bold text-cafe">Información personal y de entrega</h2>
+                <p class="text-xs text-[#6E5343] mt-1">
+                    Estos datos se usarán para precargar tu contacto y dirección al enviar solicitudes de cotización.
+                </p>
+            </div>
+
+            <form method="post" class="mt-6 space-y-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                        {{ form.non_field_errors|striptags }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-cafe mb-1">
+                            {{ field.label }}
+                        </label>
+                        {% if field.html_name == "direccion_entrega" %}
+                            <textarea id="{{ field.id_for_label }}" name="{{ field.html_name }}" rows="3"
+                                      {% if field.field.required %}required{% endif %}
+                                      class="w-full border border-[#D8C3A5] rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-terracota">{{ field.value|default:'' }}</textarea>
+                        {% elif field.html_name == "email" %}
+                            <input id="{{ field.id_for_label }}" type="email" name="{{ field.html_name }}"
+                                   value="{{ field.value|default:'' }}"
+                                   {% if field.field.required %}required{% endif %}
+                                   class="w-full border border-[#D8C3A5] rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-terracota">
+                        {% else %}
+                            <input id="{{ field.id_for_label }}" type="text" name="{{ field.html_name }}"
+                                   value="{{ field.value|default:'' }}"
+                                   {% if field.field.required %}required{% endif %}
+                                   class="w-full border border-[#D8C3A5] rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-terracota">
+                        {% endif %}
+                        {% if field.errors %}
+                            <p class="text-xs text-red-600 mt-1">{{ field.errors|striptags }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="pt-2">
+                    <button type="submit"
+                            class="px-6 py-2.5 rounded-xl bg-terracota hover:bg-[#7D350F] text-white font-semibold text-sm transition shadow-sm">
+                        Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 {% endblock %}

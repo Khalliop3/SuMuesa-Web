@@ -1,40 +1,113 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}SuMuesa | Mueblería{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo-sumuesa.jpg' %}">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cafe: '#4A220D',
+                        crema: '#FAF3E8',
+                        marfil: '#FFFDF9',
+                        terracota: '#9A4315',
+                        ambar: '#E09626',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body class="bg-stone-50 text-stone-800 flex flex-col min-h-screen">
+<body class="bg-crema text-[#2C180D] flex flex-col min-h-screen">
+    <!-- Encabezado superior -->
+    <header class="bg-marfil border-b border-[#E6D6C1] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <a href="{% url 'catalog:home' %}" class="flex items-center gap-2.5">
+                <img src="{% static 'img/logo-sumuesa.jpg' %}"
+                    alt="Logo SuMuesa"
+                    class="w-11 h-11 rounded-xl object-cover border border-[#D8C3A5] bg-crema shadow-sm">
+                <div>
+                    <span class="block text-lg font-extrabold text-cafe leading-tight">SuMuesa</span>
+                    <span class="block text-[11px] text-terracota font-medium tracking-wide">Mueblería y Cotizaciones</span>
+                </div>
+            </a>
 
-    <!-- Navbar -->
-    <header class="bg-white border-b border-stone-200 sticky top-0 z-40">
-        <div class="flex items-center space-x-3 text-sm">            
-            {% if user.is_authenticated %}
-                <a href="{% url 'catalog:home' %}" class="hover:text-amber-800 font-medium">Inicio</a>
-                <a href="{% url 'catalog:catalog_list' %}" class="hover:text-amber-800 font-medium">Catálogo completo</a>
-                <a href="{% url 'accounts:profile' %}" class="hover:text-amber-800 font-medium">Mi perfil</a>
-                <a href="{% url 'orders:my_orders' %}" class="hover:text-amber-800 font-medium">Mis solicitudes</a>
-                <a href="{% url 'catalog:favorite_list' %}" class="hover:text-amber-800 font-medium">Favoritos</a>
-                <a href="{% url 'orders:cart_detail' %}" class="hover:text-amber-800 font-medium">
-                    Carrito ({{ cart_count }})
-                </a>
-                {% if user.is_staff %}
-                    <a href="/admin/" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white hover:bg-stone-700 transition">Admin</a>
-                {% endif %}
-                <form method="post" action="{% url 'accounts:logout' %}" class="inline">
-                    {% csrf_token %}
-                    <button type="submit" class="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 transition">
-                        Salir
+            <!-- Buscador rápido hacia el catálogo -->
+            <form method="get" action="{% url 'catalog:catalog_list' %}" class="flex-1 max-w-md min-w-[210px]">
+                <div class="flex rounded-xl overflow-hidden border border-[#D8C3A5] bg-white focus-within:border-terracota">
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}"
+                           placeholder="Buscar comedores, salas, recámaras..."
+                           class="w-full px-3.5 py-2 text-sm bg-transparent focus:outline-none">
+                    <button type="submit" class="px-4 bg-cafe hover:bg-[#341607] text-white text-sm font-semibold transition">
+                        Buscar
                     </button>
-                </form>
-            {% else %}
-                <a href="{% url 'accounts:login' %}" class="hover:text-amber-800 font-medium">Iniciar sesión</a>
-                <a href="{% url 'accounts:register' %}" class="px-4 py-2 rounded-lg bg-amber-800 text-white hover:bg-amber-900 transition font-medium">
-                    Crear cuenta
-                </a>
-            {% endif %}
+                </div>
+            </form>
+
+            <!-- Accesos rápidos de cuenta, favoritos y carrito -->
+            <div class="flex items-center gap-2 sm:gap-3 text-sm">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'catalog:favorite_list' %}"
+                       class="px-3 py-2 rounded-xl border border-[#E2D0B8] bg-crema hover:bg-[#F3E6D3] font-medium text-cafe transition">
+                        Favoritos
+                    </a>
+                    <a href="{% url 'orders:cart_detail' %}"
+                       class="px-3.5 py-2 rounded-xl bg-terracota hover:bg-[#7D350F] text-white font-semibold transition shadow-sm">
+                        Carrito ({{ cart_count }})
+                    </a>
+                    <a href="{% url 'accounts:profile' %}"
+                       class="hidden sm:inline-block px-3 py-2 rounded-xl border border-[#E2D0B8] hover:bg-crema font-medium text-cafe transition">
+                        Perfil
+                    </a>
+                    {% if user.is_staff %}
+                        <a href="/admin/"
+                           class="px-3 py-2 rounded-xl bg-cafe text-ambar hover:bg-[#341607] font-semibold transition">
+                            Admin
+                        </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="px-3 py-2 rounded-xl border border-[#D8C3A5] text-xs font-semibold hover:bg-crema transition">
+                            Salir
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'orders:cart_detail' %}"
+                       class="px-3 py-2 rounded-xl border border-[#E2D0B8] bg-crema hover:bg-[#F3E6D3] font-medium text-cafe transition">
+                        Carrito ({{ cart_count }})
+                    </a>
+                    <a href="{% url 'accounts:login' %}"
+                       class="px-3 py-2 rounded-xl font-semibold text-cafe hover:text-terracota transition">
+                        Entrar
+                    </a>
+                    <a href="{% url 'accounts:register' %}"
+                       class="px-4 py-2 rounded-xl bg-terracota hover:bg-[#7D350F] text-white font-semibold transition">
+                        Crear cuenta
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Barra de navegación principal -->
+        <div class="bg-cafe text-crema">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center gap-5 text-sm font-medium">
+                <a href="{% url 'catalog:home' %}" class="hover:text-ambar transition">Inicio</a>
+                <a href="{% url 'catalog:catalog_list' %}" class="hover:text-ambar transition">Catálogo</a>
+                <a href="{% url 'catalog:catalog_list' %}?disponibilidad=entrega_inmediata" class="hover:text-ambar transition">Entrega inmediata</a>
+                <a href="{% url 'catalog:catalog_list' %}?disponibilidad=sobre_pedido" class="hover:text-ambar transition">Sobre pedido</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:my_orders' %}" class="hover:text-ambar transition">Mis solicitudes</a>
+                    <a href="{% url 'catalog:favorite_list' %}" class="hover:text-ambar transition">Mis favoritos</a>
+                    <a href="{% url 'accounts:profile' %}" class="hover:text-ambar transition">Mi perfil</a>
+                {% endif %}
+                <a href="{% url 'catalog:contact' %}" class="hover:text-ambar transition">Contacto</a>
+            </div>
         </div>
     </header>
 
@@ -42,7 +115,7 @@
     {% if messages %}
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
             {% for message in messages %}
-                <div class="p-4 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-sm">
+                <div class="p-4 rounded-xl bg-[#FDF2DF] border border-ambar/60 text-cafe text-sm font-medium shadow-sm">
                     {{ message }}
                 </div>
             {% endfor %}
@@ -54,21 +127,36 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-stone-900 text-stone-300 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+    <!-- Footer cálido -->
+    <footer id="contacto-sumuesa" class="bg-cafe text-crema/90 mt-16 border-t-4 border-ambar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
             <div>
-                <h3 class="text-white text-lg font-bold mb-2">SuMuesa</h3>
-                <p class="text-stone-400">
-                    Muebles diseñados para tu hogar. Explora nuestro catálogo y envía tu solicitud de pedido o cotización sin compromiso.
+                <h3 class="text-white text-lg font-bold mb-2">SuMuesa — Organización Sumueblería</h3>
+                <p class="text-crema/75 leading-relaxed">
+                    Muebles pensados para tu hogar. Cotiza piezas con acabado y cantidad elegida sin pagos en línea; confirmamos contigo cada detalle.
                 </p>
             </div>
             <div>
-                <h4 class="text-white font-semibold mb-2">Atención a clientes</h4>
-                <p class="text-stone-400">Cotizaciones personalizadas y envíos locales y foráneos.</p>
+                <h4 class="text-ambar font-semibold mb-2">Enlaces rápidos</h4>
+                <ul class="space-y-1.5 text-crema/80">
+                    <li><a href="{% url 'catalog:home' %}" class="hover:text-ambar transition">Inicio</a></li>
+                    <li><a href="{% url 'catalog:catalog_list' %}" class="hover:text-ambar transition">Catálogo completo</a></li>
+                    <li><a href="{% url 'orders:cart_detail' %}" class="hover:text-ambar transition">Carrito de cotización</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'orders:my_orders' %}" class="hover:text-ambar transition">Historial de solicitudes</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-ambar font-semibold mb-2">Atención y seguimiento</h4>
+                <p class="text-crema/75">
+                    Solicitudes con folio único, seguimiento de estatus y atención directa para coordinar entrega y pago.
+                </p>
+                <p class="text-xs text-crema/60 mt-3">
+                    &copy; SuMuesa. Todos los derechos reservados.
+                </p>
             </div>
         </div>
     </footer>
-
 </body>
 </html>

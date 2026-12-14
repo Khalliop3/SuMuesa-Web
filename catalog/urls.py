@@ -8,5 +8,6 @@ urlpatterns = [
     path("catalogo/", views.catalog_list, name="catalog_list"),
     path("mueble/<slug:slug>/", views.furniture_detail, name="furniture_detail"),
     path("favoritos/", views.favorite_list, name="favorite_list"),
+    path("contacto/", views.contact, name="contact"),
     path("favoritos/toggle/<int:mueble_id>/", views.toggle_favorite, name="toggle_favorite"),
 ]

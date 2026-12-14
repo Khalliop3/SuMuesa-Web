@@ -1,23 +1,55 @@
 {% extends "base.html" %}
-
-{% block title %}SuMuesa | Inicio{% endblock %}
-
+{% block title %}SuMuesa | Tu hogar, nuestro estilo{% endblock %}
 {% block content %}
-<!-- Hero -->
-<section class="bg-amber-950 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+<!-- Hero cálido -->
+<section class="bg-gradient-to-r from-cafe via-[#662F13] to-terracota text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
         <div class="max-w-2xl">
-            <span class="uppercase tracking-widest text-xs font-semibold text-amber-300">Catálogo en línea</span>
-            <h1 class="text-4xl md:text-5xl font-bold mt-2 leading-tight">
-                Muebles con estilo y durabilidad para cada espacio
+            <span class="inline-block px-3 py-1 rounded-full bg-ambar/20 border border-ambar/40 text-ambar text-xs font-semibold uppercase tracking-wider">
+                Catálogo y Cotizaciones
+            </span>
+            <h1 class="text-4xl md:text-5xl font-extrabold mt-4 leading-tight">
+                Tu hogar, <span class="text-ambar">nuestro estilo</span>
             </h1>
-            <p class="mt-4 text-stone-200 text-lg">
-                Explora comedores, recámaras, salas y tocadores. Arma tu solicitud de cotización o pedido en minutos.
+            <p class="mt-4 text-crema/90 text-base md:text-lg leading-relaxed">
+                Explora muebles de sala, comedor, recámara y más. Arma tu solicitud de cotización sin cargos en línea y recibe seguimiento personalizado.
             </p>
-            <div class="mt-8 flex flex-wrap gap-4">
-                <a href="{% url 'catalog:catalog_list' %}" class="px-6 py-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold transition">
-                    Ver catálogo completo
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="{% url 'catalog:catalog_list' %}"
+                   class="px-6 py-3 rounded-xl bg-ambar hover:bg-[#C98319] text-cafe font-bold text-sm transition shadow">
+                    Explorar catálogo &rarr;
                 </a>
+                <a href="{% url 'orders:cart_detail' %}"
+                   class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition">
+                    Ver carrito de cotización
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Franja de confianza y dinámica sin pasarela de pago -->
+<section class="bg-marfil border-b border-[#E6D6C1]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div class="flex items-center gap-3 p-2">
+            <span class="w-9 h-9 rounded-lg bg-crema border border-[#E2D0B8] flex items-center justify-center font-bold text-terracota">1</span>
+            <div>
+                <p class="font-bold text-cafe">Cotización sin pago en línea</p>
+                <p class="text-xs text-[#6E5343]">Envía tu selección con acabado y notas sin ingresar tarjeta.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-2">
+            <span class="w-9 h-9 rounded-lg bg-crema border border-[#E2D0B8] flex items-center justify-center font-bold text-terracota">2</span>
+            <div>
+                <p class="font-bold text-cafe">Folio y seguimiento claro</p>
+                <p class="text-xs text-[#6E5343]">Consulta el estatus de tus solicitudes en cualquier momento.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-2">
+            <span class="w-9 h-9 rounded-lg bg-crema border border-[#E2D0B8] flex items-center justify-center font-bold text-terracota">3</span>
+            <div>
+                <p class="font-bold text-cafe">Entrega inmediata y sobre pedido</p>
+                <p class="text-xs text-[#6E5343]">Consulta disponibilidad y tiempos estimados por pieza.</p>
             </div>
         </div>
     </div>
@@ -25,57 +57,63 @@
 
 <!-- Categorías -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h2 class="text-2xl font-bold text-stone-900 mb-6">Explora por categoría</h2>
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-cafe">Explora por categoría</h2>
+        <a href="{% url 'catalog:catalog_list' %}" class="text-sm font-semibold text-terracota hover:underline">
+            Ver catálogo &rarr;
+        </a>
+    </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         {% for cat in categorias %}
             <a href="{% url 'catalog:catalog_list' %}?categoria={{ cat.slug }}"
-               class="bg-white p-6 rounded-xl border border-stone-200 hover:border-amber-700 hover:shadow-md transition text-center">
-                <h3 class="font-semibold text-lg text-stone-800">{{ cat.nombre }}</h3>
+               class="bg-marfil p-6 rounded-2xl border border-[#E6D6C1] hover:border-terracota hover:shadow-md transition text-center">
+                <h3 class="font-bold text-lg text-cafe">{{ cat.nombre }}</h3>
                 {% if cat.descripcion %}
-                    <p class="text-xs text-stone-500 mt-1 line-clamp-2">{{ cat.descripcion }}</p>
+                    <p class="text-xs text-[#6E5343] mt-1.5 line-clamp-2">{{ cat.descripcion }}</p>
                 {% endif %}
             </a>
         {% empty %}
-            <p class="text-stone-500 col-span-full">Aún no hay categorías registradas.</p>
+            <p class="text-[#6E5343] col-span-full">Aún no hay categorías registradas.</p>
         {% endfor %}
     </div>
 </section>
 
+
+
 <!-- Muebles destacados o recientes -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
     <div class="flex items-center justify-between mb-6">
-        <h2 class="text-2xl font-bold text-stone-900">
+        <h2 class="text-2xl font-bold text-cafe">
             {% if destacados %}Muebles destacados{% else %}Nuevos en catálogo{% endif %}
         </h2>
-        <a href="{% url 'catalog:catalog_list' %}" class="text-sm font-medium text-amber-800 hover:underline">
+        <a href="{% url 'catalog:catalog_list' %}" class="text-sm font-semibold text-terracota hover:underline">
             Ver todos &rarr;
         </a>
     </div>
-
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {% for mueble in destacados|default:recientes %}
-            <div class="bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md transition flex flex-col">
-                <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="block aspect-[4/3] bg-stone-100 overflow-hidden">
+            <div class="bg-marfil rounded-2xl border border-[#E6D6C1] overflow-hidden hover:shadow-md transition flex flex-col">
+                <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="block aspect-[4/3] bg-[#F3E8D8] overflow-hidden">
                     {% if mueble.imagen %}
                         <img src="{{ mueble.imagen.url }}" alt="{{ mueble.nombre }}" class="w-full h-full object-cover">
                     {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-stone-400 text-sm">Sin imagen</div>
+                        <div class="w-full h-full flex items-center justify-center text-[#8C7362] text-sm">Sin imagen</div>
                     {% endif %}
                 </a>
                 <div class="p-4 flex flex-col flex-grow">
-                    <span class="text-xs text-amber-800 font-medium">{{ mueble.categoria.nombre }}</span>
-                    <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="font-semibold text-stone-900 mt-1 hover:text-amber-800">
+                    <span class="text-xs text-terracota font-bold uppercase tracking-wide">{{ mueble.categoria.nombre }}</span>
+                    <a href="{% url 'catalog:furniture_detail' mueble.slug %}" class="font-bold text-cafe mt-1 hover:text-terracota transition">
                         {{ mueble.nombre }}
                     </a>
-                    <p class="text-lg font-bold text-stone-900 mt-2">${{ mueble.precio }}</p>
-                    <span class="inline-block mt-2 text-xs px-2.5 py-0.5 rounded-full w-fit
-                        {% if mueble.disponibilidad == 'entrega_inmediata' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                    <p class="text-lg font-extrabold text-[#2C180D] mt-2">${{ mueble.precio }}</p>
+                    <span class="inline-block mt-2.5 text-xs font-semibold px-2.5 py-0.5 rounded-full w-fit
+                        {% if mueble.disponibilidad == 'entrega_inmediata' %}bg-emerald-100 text-emerald-800{% else %}bg-[#FDF0D5] text-cafe{% endif %}">
                         {{ mueble.get_disponibilidad_display }}
                     </span>
                 </div>
             </div>
         {% empty %}
-            <p class="text-stone-500 col-span-full">Aún no hay muebles publicados. Agrégalos desde el panel de administración.</p>
+            <p class="text-[#6E5343] col-span-full">Aún no hay muebles publicados. Agrégalos desde el panel de administración.</p>
         {% endfor %}
     </div>
 </section>

@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-
 {% block title %}{{ mueble.nombre }} | SuMuesa{% endblock %}
-
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <a href="{% url 'catalog:catalog_list' %}" class="text-sm text-stone-600 hover:text-amber-800">&larr; Volver al catálogo</a>
@@ -29,21 +27,20 @@
 
                 <h1 class="text-3xl font-bold text-stone-900 mt-2">{{ mueble.nombre }}</h1>
                 <p class="text-3xl font-bold text-amber-900 mt-4">${{ mueble.precio }}</p>
-
                 <p class="text-stone-600 mt-4 leading-relaxed">{{ mueble.descripcion }}</p>
 
                 <dl class="mt-6 border-t border-stone-200 pt-4 space-y-3 text-sm">
-                    <div class="flex justify-between">
+                    <div class="flex justify-between gap-4">
                         <dt class="font-medium text-stone-500">Medidas:</dt>
-                        <dd class="text-stone-900">{{ mueble.medidas }}</dd>
+                        <dd class="text-stone-900 text-right">{{ mueble.medidas }}</dd>
                     </div>
-                    <div class="flex justify-between">
+                    <div class="flex justify-between gap-4">
                         <dt class="font-medium text-stone-500">Materiales:</dt>
-                        <dd class="text-stone-900">{{ mueble.materiales }}</dd>
+                        <dd class="text-stone-900 text-right">{{ mueble.materiales }}</dd>
                     </div>
-                    <div class="flex justify-between">
+                    <div class="flex justify-between gap-4">
                         <dt class="font-medium text-stone-500">Tiempo estimado:</dt>
-                        <dd class="text-stone-900">{{ mueble.tiempo_entrega }}</dd>
+                        <dd class="text-stone-900 text-right">{{ mueble.tiempo_entrega }}</dd>
                     </div>
                     {% if mueble.lista_acabados %}
                         <div>
@@ -56,19 +53,45 @@
                         </div>
                     {% endif %}
                 </dl>
+
+                <!-- Formulario carrito -->
+                <form method="post" action="{% url 'orders:cart_add' mueble.id %}" class="mt-6 p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-stone-700 mb-1">Acabado / color</label>
+                            {% if mueble.lista_acabados %}
+                                <select name="acabado" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+                                    {% for acabado in mueble.lista_acabados %}
+                                        <option value="{{ acabado }}">{{ acabado }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% else %}
+                                <input type="text" name="acabado" placeholder="Estándar"
+                                       class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-stone-700 mb-1">Cantidad</label>
+                            <input type="number" name="cantidad" value="1" min="1" max="50"
+                                   class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-semibold text-sm transition">
+                        Agregar al carrito de cotización
+                    </button>
+                </form>
             </div>
 
-            <!-- Acciones -->
-            <div class="mt-8 pt-6 border-t border-stone-200 flex flex-col sm:flex-row gap-3">
+            <!-- Acciones secundarias -->
+            <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap gap-3">
                 <a href="https://wa.me/5210000000000?text=Hola,%20me%20interesa%20cotizar%20el%20mueble:%20{{ mueble.nombre|urlencode }}"
                    target="_blank"
                    class="flex-1 text-center px-5 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition">
                     Consultar por WhatsApp
                 </a>
-                <a href="{% url 'catalog:catalog_list' %}"
-                   class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
-                    Seguir explorando
-                            {% if user.is_authenticated %}
+
+                {% if user.is_authenticated %}
                     <form method="post" action="{% url 'catalog:toggle_favorite' mueble.id %}">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="{{ request.path }}">
@@ -78,31 +101,12 @@
                             {% if es_favorito %}&hearts; Guardado en favoritos{% else %}&hearts; Guardar en favoritos{% endif %}
                         </button>
                     </form>
-                    <form method="post" action="{% url 'orders:cart_add' mueble.id %}" class="mt-6 p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
-                        {% csrf_token %}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-stone-700 mb-1">Acabado / color</label>
-                                <input type="text" name="acabado" placeholder="{{ mueble.acabados|default:'Estándar' }}"
-                                    class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-stone-700 mb-1">Cantidad</label>
-                                <input type="number" name="cantidad" value="1" min="1" max="50"
-                                    class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm bg-white">
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full py-2.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-semibold text-sm transition">
-                            Agregar al carrito de cotización
-                        </button>
-                    </form>
                 {% else %}
                     <a href="{% url 'accounts:login' %}?next={{ request.path }}"
-                    class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
+                       class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
                         &hearts; Inicia sesión para guardar
                     </a>
                 {% endif %}
-                </a>
             </div>
         </div>
     </div>

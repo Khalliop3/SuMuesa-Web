@@ -4,7 +4,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from .models import Categoria, Favorito, Mueble
-
+from django.shortcuts import render
 
 def _get_user_favorite_ids(user):
     if not user.is_authenticated:
@@ -85,6 +85,17 @@ def furniture_detail(request, slug):
         },
     )
 
+def contact(request):
+    contexto = {
+        "telefono": "(471) 123-4567",
+        "correo": "ventas@sumuebleria.com",
+        "direccion": "José Ma. Morelos y Pavón 49, Centro, 79560 Santa María del Río, S.L.P.",
+        "horario": "Lunes a sábado de 9:00 a 19:00 hrs",
+        "latitud": "21.8004276",
+        "longitud": "-100.7382788",
+        "maps_url": "https://www.google.com/maps/search/?api=1&query=21.8004276,-100.7382788",
+    }
+    return render(request, "catalog/contact.html", contexto)
 
 @login_required
 @require_POST
