@@ -68,6 +68,22 @@
                 <a href="{% url 'catalog:catalog_list' %}"
                    class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
                     Seguir explorando
+                            {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'catalog:toggle_favorite' mueble.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit"
+                                class="w-full sm:w-auto px-5 py-3 rounded-lg border font-medium transition
+                                {% if es_favorito %}border-red-300 bg-red-50 text-red-700 hover:bg-red-100{% else %}border-stone-300 hover:bg-stone-100 text-stone-800{% endif %}">
+                            {% if es_favorito %}&hearts; Guardado en favoritos{% else %}&hearts; Guardar en favoritos{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}"
+                    class="px-5 py-3 rounded-lg border border-stone-300 hover:bg-stone-100 text-center font-medium transition">
+                        &hearts; Inicia sesión para guardar
+                    </a>
+                {% endif %}
                 </a>
             </div>
         </div>
