@@ -54,8 +54,8 @@ Docker y Docker Compose instalados y en ejecución.Git (para clonar el repositor
 
 1. **Clona el repositorio y entra a la carpeta del proyecto:**
       ```bash
-      git clone https://github.com/Khalliop3/SuMesa-Web.git 
-      cd SuMesa-Web
+      git clone https://github.com/Khalliop3/SuMuesa-Web.git 
+      cd SuMuesa-Web
 
 2. **Ejecuta arrancar.bat (con doble clic o desde la terminal):**
 
