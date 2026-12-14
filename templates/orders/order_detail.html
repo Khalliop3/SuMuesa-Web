@@ -1,79 +1,78 @@
-<!-- templates/orders/cart_detail.html -->
 {% extends "base.html" %}
-{% block title %}Carrito de cotización | SuMuesa{% endblock %}
+{% block title %}Solicitud {{ solicitud.folio }} | SuMuesa{% endblock %}
 {% block content %}
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <h1 class="text-3xl font-extrabold text-cafe">Carrito de cotización</h1>
-    <p class="text-sm text-[#6E5343] mt-1">
-        Revisa tus muebles y acabados. No se realiza ningún cobro bancario en línea; recibirás seguimiento tras confirmar tu solicitud.
-    </p>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="bg-marfil p-6 sm:p-8 rounded-2xl border border-[#E6D6C1] shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EADBC6]">
+            <div>
+                <span class="text-xs uppercase tracking-wider text-[#6E5343] font-semibold">Folio de solicitud</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-cafe mt-0.5">{{ solicitud.folio }}</h1>
+                <p class="text-xs text-[#6E5343] mt-1">Registrada el {{ solicitud.creado_en|date:"d/m/Y H:i" }}</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#FDF0D5] text-cafe w-fit">
+                {{ solicitud.get_estatus_display }}
+            </span>
+        </div>
 
-    {% if items %}
-        <div class="mt-8 bg-marfil rounded-2xl border border-[#E6D6C1] overflow-hidden shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-b border-[#EADBC6] text-sm">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-terracota">Teléfono de contacto</p>
+                <p class="font-bold text-[#2C180D] mt-1">{{ solicitud.telefono_contacto }}</p>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-terracota">Dirección de entrega</p>
+                <p class="font-semibold text-[#2C180D] mt-1">{{ solicitud.direccion_entrega }}</p>
+            </div>
+            {% if solicitud.notas_cliente %}
+                <div class="sm:col-span-2">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-terracota">Notas adicionales</p>
+                    <p class="font-medium text-[#2C180D] mt-1">{{ solicitud.notas_cliente }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="py-6">
+            <h2 class="font-bold text-lg text-cafe mb-3">Muebles solicitados</h2>
             <div class="divide-y divide-[#EADBC6]">
-                {% for item in items %}
-                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <div class="w-20 h-20 rounded-xl bg-[#F3E8D8] overflow-hidden flex-shrink-0 border border-[#E6D6C1]">
-                                {% if item.mueble.imagen %}
-                                    <img src="{{ item.mueble.imagen.url }}" alt="{{ item.mueble.nombre }}" class="w-full h-full object-cover">
-                                {% endif %}
-                            </div>
-                            <div>
-                                <a href="{% url 'catalog:furniture_detail' item.mueble.slug %}" class="font-bold text-cafe hover:text-terracota">
-                                    {{ item.mueble.nombre }}
-                                </a>
-                                {% if item.acabado %}
-                                    <p class="text-xs text-[#6E5343] mt-0.5">Acabado: <span class="font-semibold text-cafe">{{ item.acabado }}</span></p>
-                                {% endif %}
-                                <p class="text-sm text-[#6E5343] mt-1">Precio unitario estimado: ${{ item.precio_unitario }}</p>
-                            </div>
+                {% for det in solicitud.detalles.all %}
+                    <div class="py-3.5 flex justify-between gap-4 text-sm">
+                        <div>
+                            <p class="font-bold text-cafe">{{ det.mueble.nombre }} &times; {{ det.cantidad }}</p>
+                            {% if det.acabado_elegido %}
+                                <p class="text-xs text-[#6E5343] mt-0.5">
+                                    Acabado: <span class="font-semibold text-[#2C180D]">{{ det.acabado_elegido }}</span>
+                                </p>
+                            {% endif %}
                         </div>
-                        <div class="flex items-center gap-3">
-                            <form method="post" action="{% url 'orders:cart_update' %}" class="flex items-center gap-2">
-                                {% csrf_token %}
-                                <input type="hidden" name="key" value="{{ item.key }}">
-                                <input type="hidden" name="mueble_id" value="{{ item.mueble.id }}">
-                                <input type="hidden" name="acabado" value="{{ item.acabado }}">
-                                <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1" max="50"
-                                       class="w-16 border border-[#D8C3A5] rounded-xl px-2 py-1.5 text-sm text-center bg-white">
-                                <button type="submit" class="px-3 py-1.5 rounded-xl border border-[#D8C3A5] bg-crema text-xs font-semibold text-cafe hover:bg-[#F3E6D3]">
-                                    Actualizar
-                                </button>
-                            </form>
-                            <span class="font-extrabold text-[#2C180D] w-24 text-right">${{ item.subtotal }}</span>
-                            <form method="post" action="{% url 'orders:cart_remove' %}">
-                                {% csrf_token %}
-                                <input type="hidden" name="key" value="{{ item.key }}">
-                                <button type="submit" class="text-xs font-semibold text-red-700 hover:underline px-2">Quitar</button>
-                            </form>
+                        <div class="text-right">
+                            <span class="font-extrabold text-[#2C180D]">${{ det.subtotal }}</span>
+                            <p class="text-xs text-[#6E5343]">${{ det.precio_unitario }} c/u</p>
                         </div>
                     </div>
                 {% endfor %}
             </div>
 
-            <div class="bg-[#F6ECDC] p-6 border-t border-[#E6D6C1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <span class="text-sm text-[#6E5343]">Total estimado de cotización:</span>
-                    <p class="text-2xl font-extrabold text-cafe">${{ total }} MXN</p>
-                </div>
-                <div class="flex flex-wrap gap-3">
-                    <a href="{% url 'catalog:catalog_list' %}" class="px-5 py-2.5 rounded-xl border border-[#D8C3A5] bg-marfil text-sm font-semibold text-cafe hover:bg-white">
-                        Seguir viendo catálogo
-                    </a>
-                    <a href="{% url 'orders:checkout_quote' %}" class="px-6 py-2.5 rounded-xl bg-terracota hover:bg-[#7D350F] text-white text-sm font-bold shadow-sm">
-                        Continuar con solicitud
-                    </a>
-                </div>
+            <div class="mt-4 pt-4 border-t border-[#EADBC6] flex justify-between items-center">
+                <span class="font-semibold text-[#6E5343]">Total estimado</span>
+                <span class="text-2xl font-extrabold text-cafe">${{ solicitud.total_estimado }} MXN</span>
             </div>
         </div>
-    {% else %}
-        <div class="mt-8 bg-marfil p-12 rounded-2xl border border-[#E6D6C1] text-center">
-            <p class="text-[#6E5343]">Aún no has agregado muebles a tu carrito de cotización.</p>
-            <a href="{% url 'catalog:catalog_list' %}" class="inline-block mt-4 px-6 py-2.5 rounded-xl bg-terracota text-white text-sm font-semibold">
-                Explorar catálogo
+
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'orders:my_orders' %}" class="text-sm font-semibold text-terracota hover:underline">
+                &larr; Volver a mis solicitudes
             </a>
+
+            {% if solicitud.estatus == "pendiente" %}
+                <form method="post" action="{% url 'orders:cancel_order' solicitud.folio %}">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-sm font-semibold hover:bg-red-100 transition">
+                        Cancelar solicitud
+                    </button>
+                </form>
+            {% endif %}
         </div>
-    {% endif %}
+    </div>
 </div>
 {% endblock %}
