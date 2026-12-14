@@ -157,7 +157,7 @@ def cancel_order(request, folio):
     solicitud = get_object_or_404(Solicitud, folio=folio, cliente=request.user)
     if solicitud.estatus == "pendiente":
         solicitud.estatus = "cancelado"
-        solicitud.save(update_fields=["estatus", "actualizado_en"])
+        solicitud.save(update_fields=["estatus", "actualizada_en"])
         messages.info(request, f"La solicitud {solicitud.folio} fue cancelada.")
     else:
         messages.error(request, "Solo se pueden cancelar solicitudes que aún estén en estado Pendiente.")

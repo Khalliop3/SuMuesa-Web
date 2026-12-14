@@ -1,11 +1,12 @@
 from django.contrib import admin
-from .models import Solicitud, DetalleSolicitud
+from .models import DetalleSolicitud, Solicitud
 
 
 class DetalleSolicitudInline(admin.TabularInline):
     model = DetalleSolicitud
-    extra = 1
-    fields = ("mueble", "cantidad", "acabado_elegido", "precio_unitario")
+    extra = 0
+    readonly_fields = ("mueble", "acabado_elegido", "cantidad", "precio_unitario", "subtotal")
+    can_delete = False
 
 
 @admin.register(Solicitud)
@@ -14,16 +15,33 @@ class SolicitudAdmin(admin.ModelAdmin):
         "folio",
         "cliente",
         "estatus",
-        "telefono_contacto",
         "total_estimado",
+        "telefono_contacto",
         "creado_en",
     )
     list_filter = ("estatus", "creado_en")
     search_fields = ("folio", "cliente__username", "cliente__email", "telefono_contacto")
-    list_editable = ("estatus",)
-    readonly_fields = ("folio", "total_estimado", "creado_en", "actualizado_en")
+    readonly_fields = ("folio", "cliente", "total_estimado", "creado_en", "actualizado_en")
     inlines = [DetalleSolicitudInline]
+    list_per_page = 25
 
-    def save_related(self, request, form, formsets, change):
-        super().save_related(request, form, formsets, change)
-        form.instance.recalcular_total()
+    fieldsets = (
+        (
+            "Seguimiento de solicitud",
+            {
+                "fields": ("folio", "cliente", "estatus", "total_estimado"),
+            },
+        ),
+        (
+            "Datos de entrega y notas",
+            {
+                "fields": ("telefono_contacto", "direccion_entrega", "notas_cliente", "nota_admin"),
+            },
+        ),
+        (
+            "Fechas de control",
+            {
+                "fields": ("creado_en", "actualizado_en"),
+            },
+        ),
+    )
