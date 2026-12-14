@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mis solicitudes | SuMuesa{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-3xl font-bold text-stone-900 mb-6">Historial de solicitudes</h1>
+
+    <div class="space-y-4">
+        {% for sol in solicitudes %}
+            <div class="bg-white p-6 rounded-xl border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-stone-900">{{ sol.folio }}</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-900">
+                            {{ sol.get_estatus_display }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-500 mt-1">Registrada el {{ sol.creado_en|date:"d/m/Y H:i" }}</p>
+                    <p class="text-sm font-semibold text-stone-800 mt-2">Total estimado: ${{ sol.total_estimado }} MXN</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'orders:order_detail' sol.folio %}" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-medium hover:bg-stone-50">
+                        Ver detalle
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="bg-white p-10 rounded-xl border border-stone-200 text-center">
+                <p class="text-stone-500">Todavía no has enviado ninguna solicitud de pedido o cotización.</p>
+                <a href="{% url 'catalog:catalog_list' %}" class="inline-block mt-4 px-5 py-2 rounded-lg bg-amber-800 text-white text-sm font-medium">
+                    Explorar catálogo
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

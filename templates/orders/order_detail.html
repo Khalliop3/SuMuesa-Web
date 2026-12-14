@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Solicitud {{ solicitud.folio }} | SuMuesa{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="bg-white p-8 rounded-2xl border border-stone-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+            <div>
+                <span class="text-xs uppercase tracking-wider text-stone-500">Folio de solicitud</span>
+                <h1 class="text-2xl font-bold text-stone-900">{{ solicitud.folio }}</h1>
+                <p class="text-xs text-stone-500 mt-1">Fecha: {{ solicitud.creado_en|date:"d/m/Y H:i" }}</p>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full text-sm font-semibold bg-amber-100 text-amber-900 capitalize w-fit">
+                {{ solicitud.get_estatus_display }}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-6 border-b border-stone-200 text-sm">
+            <div>
+                <p class="text-stone-500">Teléfono de contacto</p>
+                <p class="font-medium text-stone-900">{{ solicitud.telefono_contacto }}</p>
+            </div>
+            <div>
+                <p class="text-stone-500">Dirección de entrega</p>
+                <p class="font-medium text-stone-900">{{ solicitud.direccion_entrega }}</p>
+            </div>
+            {% if solicitud.notas %}
+                <div class="sm:col-span-2">
+                    <p class="text-stone-500">Notas adicionales</p>
+                    <p class="font-medium text-stone-900">{{ solicitud.notas_cliente }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="py-6">
+            <h2 class="font-bold text-stone-900 mb-3">Muebles solicitados</h2>
+            <div class="divide-y divide-stone-200">
+                {% for det in solicitud.detalles.all %}
+                    <div class="py-3 flex justify-between text-sm">
+                        <div>
+                            <p class="font-medium text-stone-900">{{ det.mueble.nombre }} &times; {{ det.cantidad }}</p>
+                            {% if det.acabado %}
+                                <p class="text-xs text-stone-500">Acabado: {{ det.acabado }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="font-semibold text-stone-900">${{ det.precio_unitario }} c/u</span>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 pt-4 border-t border-stone-200 flex justify-between items-center">
+                <span class="font-semibold text-stone-700">Total estimado</span>
+                <span class="text-xl font-bold text-stone-900">${{ solicitud.total_estimado }} MXN</span>
+            </div>
+        </div>
+
+        <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="{% url 'orders:my_orders' %}" class="text-sm font-medium text-stone-600 hover:text-stone-900">
+                &larr; Volver a mis solicitudes
+            </a>
+
+            {% if solicitud.estado|lower == "pendiente" %}
+                <form method="post" action="{% url 'orders:cancel_order' solicitud.folio %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200 text-sm font-semibold hover:bg-red-100">
+                        Cancelar solicitud
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

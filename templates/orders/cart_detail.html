@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Carrito de cotización | SuMuesa{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-3xl font-bold text-stone-900">Carrito de cotización</h1>
+    <p class="text-sm text-stone-500 mt-1">
+        Selecciona cantidades y acabados. No se realiza ningún cobro bancario en línea; recibirás atención personalizada tras enviar tu solicitud.
+    </p>
+
+    {% if items %}
+        <div class="mt-8 bg-white rounded-2xl border border-stone-200 overflow-hidden">
+            <div class="divide-y divide-stone-200">
+                {% for item in items %}
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-lg bg-stone-100 overflow-hidden flex-shrink-0">
+                                {% if item.mueble.imagen %}
+                                    <img src="{{ item.mueble.imagen.url }}" alt="{{ item.mueble.nombre }}" class="w-full h-full object-cover">
+                                {% endif %}
+                            </div>
+                            <div>
+                                <a href="{% url 'catalog:furniture_detail' item.mueble.slug %}" class="font-semibold text-stone-900 hover:text-amber-800">
+                                    {{ item.mueble.nombre }}
+                                </a>
+                                {% if item.acabado %}
+                                    <p class="text-xs text-stone-500 mt-0.5">Acabado: <span class="font-medium text-stone-700">{{ item.acabado }}</span></p>
+                                {% endif %}
+                                <p class="text-sm text-stone-600 mt-1">Precio unitario estimado: ${{ item.precio_unitario }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <form method="post" action="{% url 'orders:cart_update' %}" class="flex items-center gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="key" value="{{ item.key }}">
+                                <input type="hidden" name="mueble_id" value="{{ item.mueble.id }}">
+                                <input type="hidden" name="acabado" value="{{ item.acabado }}">
+                                <input type="number" name="cantidad" value="{{ item.cantidad }}" min="1" max="50"
+                                       class="w-16 border border-stone-300 rounded-lg px-2 py-1.5 text-sm text-center">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-medium hover:bg-stone-100">
+                                    Actualizar
+                                </button>
+                            </form>
+
+                            <span class="font-bold text-stone-900 w-24 text-right">${{ item.subtotal }}</span>
+
+                            <form method="post" action="{% url 'orders:cart_remove' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="key" value="{{ item.key }}">
+                                <button type="submit" class="text-xs text-red-600 hover:underline px-2">Quitar</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="bg-stone-50 p-6 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-sm text-stone-600">Total estimado de cotización:</span>
+                    <p class="text-2xl font-bold text-stone-900">${{ total }} MXN</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="{% url 'catalog:catalog_list' %}" class="px-5 py-2.5 rounded-lg border border-stone-300 text-sm font-medium hover:bg-white">
+                        Seguir viendo catálogo
+                    </a>
+                    <a href="{% url 'orders:checkout_quote' %}" class="px-6 py-2.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-sm font-semibold">
+                        Continuar con solicitud
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="mt-8 bg-white p-12 rounded-2xl border border-stone-200 text-center">
+            <p class="text-stone-500">Aún no has agregado muebles a tu carrito de cotización.</p>
+            <a href="{% url 'catalog:catalog_list' %}" class="inline-block mt-4 px-6 py-2.5 rounded-lg bg-amber-800 text-white text-sm font-semibold">
+                Explorar catálogo
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
