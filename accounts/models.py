@@ -34,4 +34,3 @@ def crear_o_actualizar_perfil(sender, instance, created, **kwargs):
         Perfil.objects.create(usuario=instance, rol=rol_inicial)
     else:
         Perfil.objects.get_or_create(usuario=instance)
-# Create your models here.

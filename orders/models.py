@@ -48,7 +48,10 @@ class Solicitud(models.Model):
         super().save(*args, **kwargs)
 
     def recalcular_total(self):
-        total = sum(item.subtotal() for item in self.detalles.all())
+        total = sum(
+            (item.subtotal for item in self.detalles.all()),
+            start=Decimal("0.00"),
+        )
         self.total_estimado = total
         self.save(update_fields=["total_estimado"])
 
@@ -75,8 +78,11 @@ class DetalleSolicitud(models.Model):
         verbose_name = "Detalle de solicitud"
         verbose_name_plural = "Detalles de solicitud"
 
-    def subtotal(self):
-        return self.cantidad * self.precio_unitario
-
     def __str__(self):
         return f"{self.cantidad}x {self.mueble.nombre} ({self.solicitud.folio})"
+
+    @property
+    def subtotal(self):
+        if self.cantidad is None or self.precio_unitario is None:
+            return Decimal("0.00")
+        return self.cantidad * self.precio_unitario
